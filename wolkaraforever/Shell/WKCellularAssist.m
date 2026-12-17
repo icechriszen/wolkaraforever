@@ -29,16 +29,16 @@ static NSString *const PendingKey=@"WolkaraForever.CellularAssist.CheckData";
 
 - (void)tryWhileWaiting:(BOOL)waiting satisfied:(BOOL)satisfied cellular:(BOOL)cellular
                    wifi:(BOOL)wifi ethernet:(BOOL)ethernet {
-    if (_phase!=WKCellularIdle || _finished || !_active || !waiting || !satisfied ||
+    if (_phase!=WKCellularIdle || _finished || !_sceneActive || !waiting || !satisfied ||
         !cellular || wifi || ethernet || ![_defaults boolForKey:WKCellularAssistEnabledKey] ||
         [WKCellularAssist needsReminder:_defaults]) return;
     [_defaults setBool:YES forKey:PendingKey];
     [self runShortcut:WKCellularTurningOff];
 }
 
-- (void)setActive:(BOOL)active {
-    if (_active==active) return;
-    _active=active;
+- (void)setSceneActive:(BOOL)active {
+    if (_sceneActive==active) return;
+    _sceneActive=active;
     if (!active) return;
     // sceneDidBecomeActive can precede openURLContexts. Give the callback
     // time to arrive even if the app was suspended past the original timer.
@@ -51,7 +51,7 @@ static NSString *const PendingKey=@"WolkaraForever.CellularAssist.CheckData";
     __weak WKCellularAssist *weakSelf=self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(seconds*NSEC_PER_SEC)),dispatch_get_main_queue(),^{
         WKCellularAssist *assist=weakSelf;
-        if (assist.isActive && assist.nonce && assist.timeoutGeneration==generation)
+        if (assist.isSceneActive && assist.nonce && assist.timeoutGeneration==generation)
             [assist complete:NO uncertain:YES];
     });
 }
@@ -107,7 +107,7 @@ static NSString *const PendingKey=@"WolkaraForever.CellularAssist.CheckData";
 
 - (BOOL)waitingForReturn {
     return _phase==WKCellularOff || _phase==WKCellularTurningOn ||
-        (!_active && (_phase==WKCellularRestored || _phase==WKCellularCheckData));
+        (!_sceneActive && (_phase==WKCellularRestored || _phase==WKCellularCheckData));
 }
 
 - (void)endRestoreWait {
@@ -120,7 +120,7 @@ static NSString *const PendingKey=@"WolkaraForever.CellularAssist.CheckData";
 
 - (void)finishPreparation {
     _finished=YES;
-    if (_phase==WKCellularOff && _active) [self runShortcut:WKCellularTurningOn];
+    if (_phase==WKCellularOff && _sceneActive) [self runShortcut:WKCellularTurningOn];
     if (_phase==WKCellularManual && [WKCellularAssist needsReminder:_defaults]) {
         _phase=WKCellularCheckData;
         if (_changed) _changed();

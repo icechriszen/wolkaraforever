@@ -544,7 +544,7 @@ static NSString *AKAudioStateDescription(void) {
     if (self.executionMode==TKExecutionModeExternalJIT) WKExternalJITDiagnosticsCheckpoint(@"lifecycle-foreground");
     WKHostDiagnosticsCheckpoint("foreground");
 #if TOLKARA_INTEGRATED_AUTH
-    self.cellularAssist.active=YES;
+    self.cellularAssist.sceneActive=YES;
     [self tryCellularAssist];
     [self continueLocalLaunch];
     [self remindIfCellularInterrupted];
@@ -556,7 +556,7 @@ static NSString *AKAudioStateDescription(void) {
 - (void)sceneWillResignActive:(UIScene *)scene {
     (void)scene;
 #if TOLKARA_INTEGRATED_AUTH
-    self.cellularAssist.active=NO;
+    self.cellularAssist.sceneActive=NO;
 #endif
     WKHostDiagnosticsCheckpoint("inactive");
     [self leftTheForeground:@"resigning active"];
@@ -1122,7 +1122,7 @@ static NSString *AKAudioStateDescription(void) {
         open:^(NSURL *url,void (^completion)(BOOL)) {
             [UIApplication.sharedApplication openURL:url options:@{} completionHandler:completion];
         }];
-    self.cellularAssist.active=self.window.windowScene.activationState==UISceneActivationStateForegroundActive;
+    self.cellularAssist.sceneActive=self.window.windowScene.activationState==UISceneActivationStateForegroundActive;
     __weak AKHostSceneDelegate *weakSelf=self;
     self.cellularAssist.changed=^{ [weakSelf cellularPhaseChanged]; };
     self.launchMonitor=nw_path_monitor_create();
@@ -1188,7 +1188,7 @@ static NSString *AKAudioStateDescription(void) {
 // Authorization may complete while Shortcuts is still in front. Guest main
 // must run from a timer callout, never a dispatch block or URL callback.
 - (void)continueLocalLaunch {
-    if (!self.localGamePending || (self.cellularAssist && (!self.cellularAssist.isActive ||
+    if (!self.localGamePending || (self.cellularAssist && (!self.cellularAssist.isSceneActive ||
         self.cellularAssist.phase==WKCellularTurningOff))) return;
     self.localGamePending=NO;
     self.status.text=WKLocalized(@"shell.loadingGame");

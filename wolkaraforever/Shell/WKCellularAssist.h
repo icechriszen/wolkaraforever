@@ -18,7 +18,7 @@ typedef void (^WKShortcutOpener)(NSURL *url, void (^completion)(BOOL dispatched)
 
 @interface WKCellularAssist : NSObject
 @property(nonatomic, readonly) WKCellularPhase phase;
-@property(nonatomic, getter=isActive) BOOL active;
+@property(nonatomic, getter=isSceneActive) BOOL sceneActive;
 @property(nonatomic, copy) void (^changed)(void);
 - (instancetype)initWithDefaults:(NSUserDefaults *)defaults bundleID:(NSString *)bundleID
                             open:(WKShortcutOpener)open;

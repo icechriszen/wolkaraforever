@@ -34,7 +34,7 @@ int main(void) {
                     [sent addObject:url];
                     reply(dispatchOK);
                 }];
-            a.active=YES;
+            a.sceneActive=YES;
             return a;
         };
         WKCellularAssist *a=make();
@@ -45,10 +45,10 @@ int main(void) {
         [a tryWhileWaiting:YES satisfied:YES cellular:NO wifi:NO ethernet:NO];
         [a tryWhileWaiting:YES satisfied:YES cellular:YES wifi:YES ethernet:NO];
         [a tryWhileWaiting:YES satisfied:YES cellular:YES wifi:NO ethernet:YES];
-        a.active=NO;
+        a.sceneActive=NO;
         Try(a);
         assert(!sent.count && ![WKCellularAssist needsReminder:defaults]);
-        a.active=YES;
+        a.sceneActive=YES;
         Try(a);
         Try(a);
         assert(sent.count==1 && a.phase==WKCellularTurningOff && [WKCellularAssist needsReminder:defaults]);
@@ -59,12 +59,12 @@ int main(void) {
             NSString *bad=[off[@"x-success"] stringByReplacingOccurrencesOfString:part withString:@"invalid"];
             assert(![a handleCallback:[NSURL URLWithString:bad]]);
         }
-        a.active=NO;
+        a.sceneActive=NO;
         assert([a handleCallback:[NSURL URLWithString:[off[@"x-success"] stringByAppendingString:@"?result=anything"]]]);
         assert(a.phase==WKCellularOff && ![a handleCallback:ok]);
         [a finishPreparation];
         assert(sent.count==1); // never launch a second shortcut while in background
-        a.active=YES;
+        a.sceneActive=YES;
         [a finishPreparation];
         assert(sent.count==2 && a.phase==WKCellularTurningOn && ![a handleCallback:ok]);
         NSDictionary *on=Shortcut(sent.lastObject,@"Wolkara On");
@@ -96,10 +96,10 @@ int main(void) {
         [a finishPreparation];
         assert([a handleCallback:[NSURL URLWithString:off[@"x-success"]]]);
         on=Shortcut(sent.lastObject,@"Wolkara On");
-        a.active=NO;
+        a.sceneActive=NO;
         assert([a handleCallback:[NSURL URLWithString:on[@"x-error"]]]);
         assert(a.phase==WKCellularCheckData && [WKCellularAssist needsReminder:defaults] && a.waitingForReturn);
-        a.active=YES;
+        a.sceneActive=YES;
         assert(!a.waitingForReturn);
         NSUInteger count=sent.count;
         a=make(); // simulated cold launch ignores stale callback and cannot toggle
@@ -112,8 +112,8 @@ int main(void) {
         Try(a);
         off=Shortcut(sent.lastObject,@"Wolkara Off");
         [a expireAfter:0];
-        a.active=NO;
-        a.active=YES;
+        a.sceneActive=NO;
+        a.sceneActive=YES;
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
         assert(a.phase==WKCellularTurningOff);
         assert([a handleCallback:[NSURL URLWithString:off[@"x-success"]]]);
