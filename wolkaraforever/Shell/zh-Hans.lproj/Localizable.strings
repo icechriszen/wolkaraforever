@@ -203,6 +203,14 @@
 "home.settings.message" = "应用打开时会自动安装更新，并保留设置和插件。游戏下载和启动准备分别进行。";
 "home.settings.repair" = "校验并修复游戏文件";
 "home.settings.diagnostics" = "诊断与日志";
+"home.settings.cellularAssist.off" = "蜂窝网络辅助启动：关闭";
+"home.settings.cellularAssist.on" = "蜂窝网络辅助启动：开启";
+"home.settings.cellularAssist.title" = "蜂窝网络辅助启动";
+"home.settings.cellularAssist.message" = "在“快捷指令”中创建以下两条指令，名称须完全一致。各添加一个“设置蜂窝数据”操作。\n\nWolkara Off → 关闭\nWolkara On → 打开\n\n仅使用蜂窝网络时，若登录后仍在等待本地连接，Wolkara 会打开“快捷指令”，暂时关闭整台设备的蜂窝数据。启动准备完成或失败时会尝试恢复。如未恢复，请在控制中心手动打开。";
+"home.settings.cellularAssist.open" = "打开“快捷指令”";
+"home.settings.cellularAssist.enable" = "已设置，开启辅助启动";
+"home.settings.cellularAssist.disable" = "关闭辅助启动";
+"home.settings.cellularAssist.unavailable" = "无法打开“快捷指令”。请确认设备已安装 Apple 的“快捷指令”应用。";
 "home.settings.networkHealthOn" = "下次启动时记录网络状况";
 "home.settings.networkHealthOff" = "取消下次启动的网络记录";
 "home.settings.networkHealth.title" = "已启用下次启动的网络记录";
@@ -308,6 +316,10 @@
 "shell.checkingLoader" = "正在检查加载器，本次不会运行应用代码。";
 "shell.preparingToRun" = "正在准备运行，可能需要几分钟。请保持此应用打开。";
 "shell.settingUpMemory" = "正在准备 %.0f MiB 执行内存，请保持此应用打开。";
+"shell.cellular.off" = "正在通过“快捷指令”暂时关闭蜂窝数据…";
+"shell.cellular.on" = "\n正在通过“快捷指令”重新开启蜂窝数据…";
+"shell.cellular.manual" = "未确认“Wolkara Off”已执行。请在控制中心暂时关闭蜂窝数据并返回。启动器会继续重试，准备完成后请手动重新开启蜂窝数据。";
+"shell.cellular.check" = "无法确认蜂窝数据已恢复。请在控制中心检查，如有需要请手动开启。下次启动前请检查“Wolkara Off”和“Wolkara On”两条快捷指令。";
 "shell.mobileData.off" = "\n如果已关闭蜂窝数据，请在此步骤完成后再开启。";
 "shell.mobileData.on" = "\n现在可以重新开启蜂窝数据。";
 "shell.elapsed" = "已用时间";

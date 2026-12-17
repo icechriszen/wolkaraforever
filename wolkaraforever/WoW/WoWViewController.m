@@ -10,6 +10,7 @@
 #import "../App/WolkaraForeverLog.h"
 #import "../App/WolkaraForeverTheme.h"
 #import "../App/WKLocalization.h"
+#import "../App/WKCellularAssist.h"
 #import "Installation.h"
 #import "DeviceProfile.h"
 #import "DownloadStatus.h"
@@ -1518,6 +1519,23 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     navigation.modalInPresentation=YES;
     WKPresentWhenFree(self, ^{ [self presentViewController:navigation animated:YES completion:nil]; });
 }
+- (void)cellularAssistSettings {
+    BOOL enabled=[NSUserDefaults.standardUserDefaults boolForKey:WKCellularAssistEnabledKey];
+    NSString *title=WKLocalized(@"home.settings.cellularAssist.title");
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:title
+        message:WKLocalized(@"home.settings.cellularAssist.message") preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(@"home.settings.cellularAssist.open")
+        style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+        [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"shortcuts://"] options:@{} completionHandler:^(BOOL opened) {
+            if (!opened) [self presentMessage:title message:WKLocalized(@"home.settings.cellularAssist.unavailable")];
+        }];
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(enabled?@"home.settings.cellularAssist.disable":@"home.settings.cellularAssist.enable")
+        style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+        [NSUserDefaults.standardUserDefaults setBool:!enabled forKey:WKCellularAssistEnabledKey];
+    }]];
+    [self presentSheet:alert anchor:nil];
+}
 - (UIAlertController *)settingsSheet {
     UIAlertController *sheet=[UIAlertController alertControllerWithTitle:WKLocalized(@"home.settings.title")
         message:WKLocalized(@"home.settings.message") preferredStyle:UIAlertControllerStyleActionSheet];
@@ -1529,6 +1547,13 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(@"home.settings.diagnostics") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         (void)a; [self diagnostics];
     }]];
+    if (_executionMode==TKExecutionModeDeveloperService) {
+        BOOL enabled=[NSUserDefaults.standardUserDefaults boolForKey:WKCellularAssistEnabledKey];
+        [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(enabled?@"home.settings.cellularAssist.on":@"home.settings.cellularAssist.off")
+            style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+            [self cellularAssistSettings];
+        }]];
+    }
     BOOL networkHealth=[NSUserDefaults.standardUserDefaults boolForKey:@"WolkaraForever.NetworkHealth.NextLaunch"];
     [sheet addAction:[UIAlertAction actionWithTitle:WKLocalized(networkHealth?@"home.settings.networkHealthOff":@"home.settings.networkHealthOn") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *a) {
         NSUserDefaults *defaults=NSUserDefaults.standardUserDefaults;

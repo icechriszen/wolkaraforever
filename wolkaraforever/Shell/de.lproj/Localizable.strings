@@ -210,6 +210,14 @@
 "home.settings.message" = "Aktualisierungen werden automatisch installiert, solange diese App geöffnet ist. Einstellungen und Add-ons bleiben erhalten. Die Startvorbereitung ist vom Herunterladen der Aktualisierungen getrennt.";
 "home.settings.repair" = "Spieldateien prüfen und reparieren";
 "home.settings.diagnostics" = "Diagnose und Protokolle";
+"home.settings.cellularAssist.off" = "Mobilfunk-Starthilfe: Aus";
+"home.settings.cellularAssist.on" = "Mobilfunk-Starthilfe: Ein";
+"home.settings.cellularAssist.title" = "Mobilfunk-Starthilfe";
+"home.settings.cellularAssist.message" = "Erstelle in „Kurzbefehle“ zwei Kurzbefehle mit genau diesen Namen und jeweils der Aktion „Mobile Daten konfigurieren“.\n\nWolkara Off → Aus\nWolkara On → Ein\n\nWenn du nur Mobilfunk nutzt und die lokale Verbindung nach der Anmeldung aussteht, öffnet Wolkara „Kurzbefehle“ und schaltet mobile Daten geräteweit aus. Nach der Vorbereitung oder bei einem Fehler versucht Wolkara, sie wieder einzuschalten. Aktiviere sie bei Bedarf im Kontrollzentrum.";
+"home.settings.cellularAssist.open" = "„Kurzbefehle“ öffnen";
+"home.settings.cellularAssist.enable" = "Eingerichtet, aktivieren";
+"home.settings.cellularAssist.disable" = "Starthilfe deaktivieren";
+"home.settings.cellularAssist.unavailable" = "„Kurzbefehle“ lässt sich nicht öffnen. Prüfe, ob Apples App „Kurzbefehle“ installiert ist.";
 "home.settings.networkHealthOn" = "Netzwerkdiagnose für den nächsten Start aktivieren";
 "home.settings.networkHealthOff" = "Netzwerkdiagnose für den nächsten Start deaktivieren";
 "home.settings.networkHealth.title" = "Netzwerkdiagnose aktiviert";
@@ -315,6 +323,10 @@
 "shell.checkingLoader" = "Der Loader wird geprüft … Es wird kein App-Code ausgeführt.";
 "shell.preparingToRun" = "Der Start wird vorbereitet. Das kann einige Minuten dauern. Lassen Sie diese App geöffnet.";
 "shell.settingUpMemory" = "%.0f MiB Ausführungsspeicher werden eingerichtet. Lassen Sie diese App geöffnet.";
+"shell.cellular.off" = "Mobile Daten werden über Kurzbefehle vorübergehend ausgeschaltet…";
+"shell.cellular.on" = "\nMobile Daten werden über Kurzbefehle wieder eingeschaltet…";
+"shell.cellular.manual" = "Wolkara Off wurde nicht bestätigt. Schalten Sie mobile Daten im Kontrollzentrum vorübergehend aus und kehren Sie zurück. Der Launcher versucht es weiter. Schalten Sie mobile Daten nach der Vorbereitung wieder ein.";
+"shell.cellular.check" = "Das Einschalten mobiler Daten wurde nicht bestätigt. Prüfen Sie das Kontrollzentrum und schalten Sie mobile Daten bei Bedarf wieder ein. Prüfen Sie vor dem nächsten Start die Kurzbefehle Wolkara Off und Wolkara On.";
 "shell.mobileData.off" = "\nWenn Sie mobile Daten ausgeschaltet haben, warten Sie das Ende dieses Schritts ab, bevor Sie sie wieder einschalten.";
 "shell.mobileData.on" = "\nSie können mobile Daten jetzt wieder einschalten.";
 "shell.elapsed" = "Dauer";

@@ -20,6 +20,7 @@
 #import "../launcher/WoW/Updater.h"
 #import "../launcher/App/LaunchProgressView.h"
 #import "../launcher/App/WKLocalization.h"
+#import "../launcher/App/WKCellularAssist.h"
 #import "../launcher/App/WolkaraForeverConfig.h"
 #import "../launcher/Input/ControllerTouchpad.h"
 #import "../launcher/App/WolkaraForeverLog.h"
@@ -1035,6 +1036,7 @@ static void TestIPadM5RenderProfile(void) {
     // would make the next run's English assertions a test of the last run. Cleared here; the
     // German part at the end sets it itself and leaves it back in English.
     [NSUserDefaults.standardUserDefaults removeObjectForKey:WKAppLanguageDefaultsKey];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:WKCellularAssistEnabledKey];
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"WolkaraForeverGameLanguageOfferShown"];
     // A hang guard, not a budget. The scripted run measured 51 s on iPhone Duo and 62 s on
     // iPad Pro 13-inch (M5) in the matrix of 2026-11-09; the Add-on Hub's assertions and the three
@@ -1456,6 +1458,8 @@ static void TestIPadM5RenderProfile(void) {
     assert(atomic_load(&requests)==requestsBeforePopup);
     self.controller.executionMode=TKExecutionModeNone;
     assert(![self primary].enabled);
+    for (UIAlertAction *action in [self.controller settingsSheet].actions)
+        assert(![action.title hasPrefix:@"Cellular launch assist"]);
     self.controller.executionMode=TKExecutionModeDeveloperService;
     atomic_store(&revision,1); [self.controller refresh];
     [self performSelector:@selector(checkOutdated) withObject:nil afterDelay:0.3];
@@ -2978,6 +2982,31 @@ static NSArray<NSString *> *VisibleTexts(UIView *view) {
 
 #pragma mark - Every control on the home page
 
+- (void)checkCellularAssistEnabled:(BOOL)enabled cancel:(BOOL)cancel {
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    assert([defaults boolForKey:WKCellularAssistEnabledKey] == enabled);
+    TapBarItem(self.controller.navigationItem.rightBarButtonItem);
+    UIAlertController *sheet = WaitForSheetTitled(self.controller, @"Settings", 20.0);
+    NSString *row = enabled ? @"Cellular launch assist: On" : @"Cellular launch assist: Off";
+    UIAlertAction *assist = nil;
+    for (UIAlertAction *action in sheet.actions)
+        if ([action.title isEqual:row]) assist = action;
+    assert(assist != nil);
+    [self dismissPresented];
+    RunAction(assist);
+    UIAlertController *alert = WaitForSheetTitled(self.controller, @"Cellular launch assist", 20.0);
+    assert(alert != nil && CancelActions(alert) == 1);
+    assert([alert.message containsString:@"Wolkara Off"] && [alert.message containsString:@"Wolkara On"]);
+    NSString *choice = enabled ? @"Disable assist" : @"Enable with these shortcuts";
+    assert([[alert.actions valueForKey:@"title"] isEqualToArray:(@[@"Open Shortcuts", choice, @"Cancel"])]);
+    assert([defaults boolForKey:WKCellularAssistEnabledKey] == enabled);
+    // Leave Shortcuts closed. Only the explicit consent action may change this preference.
+    UIAlertAction *selected = alert.actions[cancel ? 2 : 1];
+    [self dismissPresented];
+    RunAction(selected);
+    assert([defaults boolForKey:WKCellularAssistEnabledKey] == (cancel ? enabled : !enabled));
+}
+
 // The page is what a person touches, and most of its rows had only ever been proven
 // by calling the controller's method behind them - which proves the method, not that
 // the button is wired to it. Two controls had no coverage at all (the two navigation
@@ -3146,6 +3175,7 @@ static NSArray<NSString *> *VisibleTexts(UIView *view) {
     assert(CancelActions(settings) == 1);
     assert([[settings.actions valueForKey:@"title"] isEqualToArray:
         (@[@"Verify and repair game files", @"Diagnostics and logs",
+           @"Cellular launch assist: Off",
            @"Arm network health for next launch",
            @"Turn on input diagnostics", @"About and open-source licenses", @"Cancel"])]);
     assert(![[settings.actions valueForKey:@"title"] containsObject:@"Manage add-ons"]);
@@ -3160,6 +3190,11 @@ static NSArray<NSString *> *VisibleTexts(UIView *view) {
     Pump(0.4);
     assert(diagnostics == 1);
     self.controller.showDiagnostics = nil;
+    [self checkCellularAssistEnabled:NO cancel:YES];
+    [self checkCellularAssistEnabled:NO cancel:NO];
+    [self checkCellularAssistEnabled:YES cancel:YES];
+    [self checkCellularAssistEnabled:YES cancel:NO];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:WKCellularAssistEnabledKey];
     // ... and About, which pushes its page onto the launcher's own stack.
     TapBarItem(gear);
     Pump(0.7);

@@ -8,6 +8,10 @@ wolkaraforever/tools/prepare.sh
 cd build/platform
 mkdir -p build/emulation
 xcrun clang -fobjc-arc -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined \
+    -Ilauncher/App -framework Foundation launcher/App/WKCellularAssist.m \
+    tests/test_cellular_assist.m -o build/emulation/test_cellular_assist
+build/emulation/test_cellular_assist
+xcrun clang -fobjc-arc -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined \
     -Iauthorization/App -framework Foundation authorization/App/LocalServiceRetry.m \
     tests/test_local_service_retry.m -o build/emulation/test_local_service_retry
 build/emulation/test_local_service_retry

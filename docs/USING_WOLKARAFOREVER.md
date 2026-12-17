@@ -72,6 +72,24 @@ iOS and iOS on Duo use direct-touch gestures when trackpad mode is off: a tap mo
 the pointer to the finger, then clicks on release. The toolbar and host resolve the
 same interface setting. This does not change the game resolution or add a fixed tap offset.
 
+## Cellular launch assist
+
+This option is off by default and available only in Developer service mode. Try it if the local
+developer service cannot connect after sign-in on cellular alone. **All apps on the device
+temporarily lose cellular data.** This workflow still needs testing on a physical device.
+
+1. Open the home screen's top-right **Settings → Cellular launch assist: Off → Open Shortcuts**.
+2. Create two shortcuts named exactly `Wolkara Off` and `Wolkara On`. Give each one **Set Cellular Data**
+   action. Set `Wolkara Off` to **Off** and `Wolkara On` to **On**. Avoid **Toggle**.
+3. Return to the same setting and choose **Enable with these shortcuts**. Choose **Disable assist**
+   there to turn the feature off later.
+
+Tap **Play** as usual. Wolkara requests `Wolkara Off` only if the local connection fails after
+sign-in on cellular alone. Once Shortcuts reports success, Wolkara tries to run `Wolkara On`
+when preparation finishes or launch fails. If you cancel, the request times out, or you force
+quit, check Control Center immediately and turn cellular data back on if needed. If restoration
+is uncertain, Wolkara reminds you to check the next time it opens.
+
 ## Optional network-health diagnostics
 
 In the home screen’s top-right **Settings**, choose **Arm network health for next launch** only when support asks for connection-health evidence. This experimental switch is off by default, is consumed by the next game launch, and stops automatically after 15 minutes. It records anonymous TCP state, latency, buffer and byte counters in the native log; it never records addresses, ports, host names, DNS, payloads, credentials, or game data. Choose **Disarm network health for next launch** to cancel it before starting the game.

@@ -212,6 +212,14 @@
 "home.settings.message" = "Les mises à jour s’installent automatiquement tant que l’app est ouverte. Vos réglages et vos addons sont conservés. La préparation au démarrage est distincte du téléchargement des mises à jour.";
 "home.settings.repair" = "Vérifier et réparer les fichiers du jeu";
 "home.settings.diagnostics" = "Diagnostics et journaux";
+"home.settings.cellularAssist.off" = "Aide sur réseau mobile : non";
+"home.settings.cellularAssist.on" = "Aide sur réseau mobile : oui";
+"home.settings.cellularAssist.title" = "Démarrage sur réseau mobile";
+"home.settings.cellularAssist.message" = "Dans Raccourcis, créez deux raccourcis avec ces noms exacts. Ajoutez à chacun l’action « Définir les données cellulaires ».\n\nWolkara Off → Désactiver\nWolkara On → Activer\n\nSur réseau mobile seul, si la connexion locale reste en attente après identification, Wolkara ouvre Raccourcis pour couper les données mobiles de tout l’appareil. À la fin de la préparation, même en cas d’échec, Wolkara tente de les réactiver. Au besoin, réactivez-les dans le centre de contrôle.";
+"home.settings.cellularAssist.open" = "Ouvrir Raccourcis";
+"home.settings.cellularAssist.enable" = "Raccourcis prêts, activer";
+"home.settings.cellularAssist.disable" = "Désactiver l’aide";
+"home.settings.cellularAssist.unavailable" = "Impossible d’ouvrir Raccourcis. Vérifiez que l’app Raccourcis d’Apple est installée.";
 "home.settings.networkHealthOn" = "Activer le diagnostic réseau pour le prochain lancement";
 "home.settings.networkHealthOff" = "Désactiver le diagnostic réseau pour le prochain lancement";
 "home.settings.networkHealth.title" = "Diagnostic réseau activé";
@@ -317,6 +325,10 @@
 "shell.checkingLoader" = "Vérification du chargeur… Aucun code d’app n’est exécuté.";
 "shell.preparingToRun" = "Préparation de l’exécution. Cela peut prendre quelques minutes. Gardez l’app ouverte.";
 "shell.settingUpMemory" = "Mise en place de %.0f Mio de mémoire d’exécution. Gardez l’app ouverte.";
+"shell.cellular.off" = "Désactivation temporaire des données cellulaires avec Raccourcis…";
+"shell.cellular.on" = "\nRéactivation des données cellulaires avec Raccourcis…";
+"shell.cellular.manual" = "Exécution de Wolkara Off non confirmée. Coupez temporairement les données cellulaires dans le centre de contrôle et revenez ici. Les tentatives continuent. Réactivez les données manuellement après la préparation.";
+"shell.cellular.check" = "Réactivation des données cellulaires non confirmée. Vérifiez le centre de contrôle et réactivez-les si nécessaire. Avant le prochain lancement, vérifiez Wolkara Off et Wolkara On dans Raccourcis.";
 "shell.mobileData.off" = "\nSi vous avez coupé les données cellulaires, attendez la fin de cette étape avant de les réactiver.";
 "shell.mobileData.on" = "\nVous pouvez réactiver les données cellulaires.";
 "shell.elapsed" = "Écoulé";
