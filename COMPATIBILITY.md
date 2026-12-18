@@ -1,6 +1,6 @@
 # Compatibility and support boundary
 
-> Launcher and CN Retail documentation updated 2026-12-02 for source `043aeba`.
+> [iPhone 5G test](#iphone-cellular-launch) · [iPad CN Retail launcher check](#ipad-cn-retail-launcher-check)
 
 WolkaraForever is a source-built project for an iPad or iPhone that you own and configure with your own Apple Developer account. The supported integrated route requires Developer Mode, current Xcode tooling, and an execution path that can prepare executable memory.
 
@@ -28,6 +28,29 @@ The sections below are dated investigation records: a failed earlier candidate i
 historical evidence, not the status of a later fix. In particular, early Lua/code
 permission observations do not establish a general JIT remedy or an official option
 to disable it. The final Chinese-chat before/after evidence is in the last investigation.
+
+## iPhone cellular launch
+
+On 2026-12-18, the signed Release build from `e0e538d` ([PR #5](https://github.com/icechriszen/wolkaraforever/pull/5))
+ran on an iPhone 17 with iOS 27.3, Developer service and CN Forever 1.60.1.71427 (zhCN).
+The phone used 5G with Wi-Fi off. USB remained connected for observation.
+
+- With missing shortcuts, the local connection timed out. In a later run, `Wolkara On`
+  showed **Toggle**. Cellular data stayed off and the client reported
+  `WOWDOWNLOAD_COULDNT_RESOLVE_HOST` (code 6).
+- After [setting fixed Off and On actions](docs/USING_WOLKARAFOREVER.md#cellular-launch-assist),
+  the user verified that running the two shortcuts manually removed and restored 5G.
+  On the next launch, Battle.net sign-in succeeded. The launcher switched to Shortcuts
+  twice, the local developer service connected, and the user entered the world and moved
+  without manually changing the network during launch.
+- The in-place install preserved the paths, sizes and modification times of 2,368 game
+  files. All 59 data archives remained present after play. The launcher configuration and
+  WolkaraRoue saved settings still matched the backups byte for byte. The game updated
+  cache files and three settings in `Config.wtf`.
+
+This check covers one successful 5G launch. LTE, cellular iPads, Retail over cellular and
+long-session stability remain unverified. A successful shortcut callback alone does not
+establish internet access.
 
 ## iPad CN Retail launcher check
 

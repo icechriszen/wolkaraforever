@@ -1,6 +1,10 @@
 # Changelog
 
-> Launcher and CN Retail documentation updated 2026-12-02 for source `043aeba`.
+## Unreleased — Cellular launch assist
+
+- Developer service can use two Apple shortcuts to temporarily turn off device-wide cellular data during a local connection retry and request restoration after preparation. The option is off by default.
+- [Setup and recovery](docs/USING_WOLKARAFOREVER.md#cellular-launch-assist) and [简体中文说明](README.zh-CN.md#蜂窝网络辅助启动) cover fixed actions, the manual check and interrupted launches.
+- [iPhone 17 on 5G](COMPATIBILITY.md#iphone-cellular-launch) completed CN Forever login, world entry and movement with Wi-Fi off.
 
 ## Unreleased — Simplified Chinese launcher and CN Retail sign-in
 

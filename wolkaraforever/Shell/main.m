@@ -54,6 +54,8 @@
 #include <unistd.h>
 #if TOLKARA_INTEGRATED_AUTH
 #import "LocalAuthorization.h"
+#import "WKCellularAssist.h"
+#import <Network/Network.h>
 #import "Tolkara-Swift.h"
 #endif
 
@@ -122,6 +124,11 @@ static NSString *const AKChatComposerEnabledDefaultsKey = @"AKChatComposerEnable
 // A development run's startup kind, kept while this iPad's Developer service prepares.
 @property(nonatomic) BOOL nativeFullStartup;
 @property(nonatomic) BOOL waitedForLocalService;
+@property(nonatomic,strong) WKCellularAssist *cellularAssist;
+@property(nonatomic,strong) nw_path_monitor_t launchMonitor;
+@property(nonatomic,strong) nw_path_t launchPath;
+@property(nonatomic) BOOL localGamePending;
+@property(nonatomic) BOOL cellularReminderShown;
 #endif
 @end
 
@@ -515,6 +522,14 @@ static NSString *AKAudioStateDescription(void) {
     }];
 }
 
+#if TOLKARA_INTEGRATED_AUTH
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)contexts {
+    (void)scene;
+    for (UIOpenURLContext *context in contexts)
+        if ([self.cellularAssist handleCallback:context.URL]) break;
+}
+#endif
+
 - (void)sceneDidBecomeActive:(UIScene *)scene {
     (void)scene;
     // What state everything is in when the app is allowed to act again, so "nothing is left
@@ -528,12 +543,21 @@ static NSString *AKAudioStateDescription(void) {
     [self reserveExecutableMemory];
     if (self.executionMode==TKExecutionModeExternalJIT) WKExternalJITDiagnosticsCheckpoint(@"lifecycle-foreground");
     WKHostDiagnosticsCheckpoint("foreground");
+#if TOLKARA_INTEGRATED_AUTH
+    self.cellularAssist.sceneActive=YES;
+    [self tryCellularAssist];
+    [self continueLocalLaunch];
+    [self remindIfCellularInterrupted];
+#endif
 }
 
 // Both of these can arrive, in either order, depending on why the app went away, so both are
 // handled rather than one being trusted to imply the other.
 - (void)sceneWillResignActive:(UIScene *)scene {
     (void)scene;
+#if TOLKARA_INTEGRATED_AUTH
+    self.cellularAssist.sceneActive=NO;
+#endif
     WKHostDiagnosticsCheckpoint("inactive");
     [self leftTheForeground:@"resigning active"];
 }
@@ -834,6 +858,9 @@ static NSString *AKAudioStateDescription(void) {
     [self.navigation pushViewController:controller animated:YES];
 }
 - (void)showStartStopped {
+#if TOLKARA_INTEGRATED_AUTH
+    [self.cellularAssist finishPreparation];
+#endif
     [self.launchProgress stop];
     [self stopStartupActivity];
     self.diagnosticsButton.hidden=NO;
@@ -1085,6 +1112,89 @@ static NSString *AKAudioStateDescription(void) {
     else self.status.text=message;
     return YES;
 }
+// Only a normal Play in Developer service mode can switch data. The login UI
+// has finished here. Observe the default route without issuing a network probe.
+- (void)watchCellularLaunch {
+    NSUserDefaults *defaults=NSUserDefaults.standardUserDefaults;
+    if (!self.wowController || self.executionMode!=TKExecutionModeDeveloperService ||
+        ![defaults boolForKey:WKCellularAssistEnabledKey]) return;
+    self.cellularAssist=[[WKCellularAssist alloc] initWithDefaults:defaults bundleID:NSBundle.mainBundle.bundleIdentifier
+        open:^(NSURL *url,void (^completion)(BOOL)) {
+            [UIApplication.sharedApplication openURL:url options:@{} completionHandler:completion];
+        }];
+    self.cellularAssist.sceneActive=self.window.windowScene.activationState==UISceneActivationStateForegroundActive;
+    __weak AKHostSceneDelegate *weakSelf=self;
+    self.cellularAssist.changed=^{ [weakSelf cellularPhaseChanged]; };
+    self.launchMonitor=nw_path_monitor_create();
+    nw_path_monitor_set_queue(self.launchMonitor,dispatch_get_main_queue());
+    nw_path_monitor_set_update_handler(self.launchMonitor,^(nw_path_t path) {
+        AKHostSceneDelegate *host=weakSelf;
+        if (!host.launchMonitor) return;
+        host.launchPath=path;
+        [host tryCellularAssist];
+    });
+    nw_path_monitor_start(self.launchMonitor);
+}
+
+- (void)tryCellularAssist {
+    nw_path_t path=self.launchPath;
+    if (!path) return;
+    [self.cellularAssist tryWhileWaiting:self.waitedForLocalService
+                              satisfied:nw_path_get_status(path)==nw_path_status_satisfied
+                               cellular:nw_path_uses_interface_type(path,nw_interface_type_cellular)
+                                   wifi:nw_path_uses_interface_type(path,nw_interface_type_wifi)
+                               ethernet:nw_path_uses_interface_type(path,nw_interface_type_wired)];
+}
+
+- (void)remindIfCellularInterrupted {
+    // A cold-start URL cannot resume a previous launch. The user may have
+    // changed their settings since then, so only offer a manual check.
+    if (!self.wowController || self.cellularReminderShown ||
+        self.window.windowScene.activationState!=UISceneActivationStateForegroundActive ||
+        (self.cellularAssist && self.cellularAssist.phase!=WKCellularCheckData) ||
+        ![WKCellularAssist needsReminder:NSUserDefaults.standardUserDefaults]) return;
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:WKLocalized(@"home.settings.cellularAssist.title")
+        message:WKLocalized(@"shell.cellular.check") preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(@"common.ok") style:UIAlertActionStyleDefault
+        handler:^(__unused UIAlertAction *action) {
+            [WKCellularAssist acknowledgeReminder:NSUserDefaults.standardUserDefaults];
+            self.cellularReminderShown=NO;
+        }]];
+    UIViewController *presenter=self.window.rootViewController;
+    WKPresentWhenFree(presenter, ^{
+        if (self.cellularReminderShown || ![WKCellularAssist needsReminder:NSUserDefaults.standardUserDefaults]) return;
+        self.cellularReminderShown=YES;
+        [presenter presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+- (void)cellularPhaseChanged {
+    switch (self.cellularAssist.phase) {
+        case WKCellularTurningOff: self.status.text=WKLocalized(@"shell.cellular.off"); break;
+        case WKCellularOff: self.status.text=WKLocalized(@"shell.connecting"); break;
+        case WKCellularManual:
+            if (self.launchMonitor) self.status.text=WKLocalized(@"shell.cellular.manual");
+            break;
+        case WKCellularTurningOn:
+            if (self.status.text.length) self.status.text=[self.status.text stringByAppendingString:WKLocalized(@"shell.cellular.on")];
+            break;
+        case WKCellularCheckData: [self remindIfCellularInterrupted]; break;
+        default: break;
+    }
+    [self.status.superview layoutIfNeeded];
+    [self continueLocalLaunch];
+}
+
+// Authorization may complete while Shortcuts is still in front. Guest main
+// must run from a timer callout, never a dispatch block or URL callback.
+- (void)continueLocalLaunch {
+    if (!self.localGamePending || (self.cellularAssist && (!self.cellularAssist.isSceneActive ||
+        self.cellularAssist.phase==WKCellularTurningOff))) return;
+    self.localGamePending=NO;
+    self.status.text=WKLocalized(@"shell.loadingGame");
+    [self performSelector:@selector(startLocalGame) withObject:nil afterDelay:0];
+}
+
 // Developer service: the iPad's developer service prepares memory and detaches
 // before any application code runs.
 - (void)launchLocalApp:(TKApp *)app {
@@ -1113,7 +1223,11 @@ static NSString *AKAudioStateDescription(void) {
     UIApplication.sharedApplication.idleTimerDisabled=YES;
     self.status.text=WKLocalized(@"shell.connecting");
     [self.launchProgress start];
+    [self watchCellularLaunch];
     [self.localAuthorization startAndPrepareLocalAuthorization:^(NSString *report) {
+        if (self.launchMonitor) nw_path_monitor_cancel(self.launchMonitor);
+        self.launchMonitor=nil;
+        self.launchPath=nil;
         [report writeToFile:TKDocumentsPath(@"local-game-setup.txt") atomically:YES encoding:NSUTF8StringEncoding error:NULL];
         if(!self.localAuthorization.localSessionReady || !ng_use_local_authorization()) {
             NSString *blocked=self.localAuthorization.localSessionBlockedState;
@@ -1121,9 +1235,8 @@ static NSString *AKAudioStateDescription(void) {
             self.status.text=[text stringByAppendingFormat:@"\n%@",report];
             [self showStartStopped];return;
         }
-        self.status.text=WKLocalized(@"shell.loadingGame");
-        // Guest main must enter from a timer callout, never a dispatch block.
-        [self performSelector:@selector(startLocalGame) withObject:nil afterDelay:0];
+        self.localGamePending=YES;
+        [self continueLocalLaunch];
     }];
 }
 - (void)startLocalGame { [self runNativeGame:YES app:self.launchingApp container:nil]; }
@@ -1312,6 +1425,7 @@ static NSString *AKAudioStateDescription(void) {
     if(notification.object!=self.localAuthorization)return;
     self.waitedForLocalService=YES;
     self.status.text=WKLocalized(@"shell.waitingForLocal");
+    [self tryCellularAssist];
     [self.status.superview layoutIfNeeded];
 }
 - (void)arenaWillPrepare:(NSNotification *)notification {
@@ -1327,9 +1441,37 @@ static NSString *AKAudioStateDescription(void) {
     if ([notification.userInfo[@"prepared"] boolValue] && self.launchingApp)
         self.status.text=WKLocalized(@"shell.preparationComplete");
     else [self.launchProgress stop];
-    if(self.waitedForLocalService) self.status.text=[self.status.text stringByAppendingString:
-        WKLocalized(@"shell.mobileData.on")];
+    if(self.waitedForLocalService && self.cellularAssist.phase!=WKCellularOff)
+        self.status.text=[self.status.text stringByAppendingString:WKLocalized(@"shell.mobileData.on")];
     [self.status.superview layoutIfNeeded];
+    WKCellularAssist *assist=self.cellularAssist;
+    [assist finishPreparation];
+    if (!assist.waitingForReturn && assist.phase!=WKCellularRestored && assist.phase!=WKCellularCheckData) return;
+    // Preparation is a synchronous call inside the loader. As in the local
+    // arena publisher, service the main run loop so iOS can open Shortcuts
+    // and return before the game needs data. Never block on a semaphore.
+    NSTimeInterval deadline=NSProcessInfo.processInfo.systemUptime+20;
+    while ((assist.waitingForReturn || self.cellularReminderShown) && NSProcessInfo.processInfo.systemUptime<deadline) {
+        @autoreleasepool { CFRunLoopRunInMode(kCFRunLoopDefaultMode,0.02,true); }
+    }
+    [assist endRestoreWait];
+    if (assist.phase==WKCellularRestored && [notification.userInfo[@"prepared"] boolValue]) {
+        // A shortcut can complete before the radio has a usable route. Read
+        // a fresh path, with a short grace period and no network request.
+        self.status.text=WKLocalized(@"shell.preparationComplete");
+        __block BOOL connected=NO;
+        nw_path_monitor_t monitor=nw_path_monitor_create();
+        nw_path_monitor_set_queue(monitor,dispatch_get_main_queue());
+        nw_path_monitor_set_update_handler(monitor,^(nw_path_t path) {
+            connected=nw_path_get_status(path)==nw_path_status_satisfied;
+        });
+        nw_path_monitor_start(monitor);
+        deadline=NSProcessInfo.processInfo.systemUptime+5;
+        while (!connected && NSProcessInfo.processInfo.systemUptime<deadline) {
+            @autoreleasepool { CFRunLoopRunInMode(kCFRunLoopDefaultMode,0.02,true); }
+        }
+        nw_path_monitor_cancel(monitor);
+    }
 }
 #endif
 // What startup is doing, below the elapsed time, until the app's own window

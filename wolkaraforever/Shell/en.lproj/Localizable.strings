@@ -212,6 +212,14 @@
 "home.settings.message" = "Updates install automatically while this app is open. Settings and addons are preserved. Startup preparation is separate from downloading updates.";
 "home.settings.repair" = "Verify and repair game files";
 "home.settings.diagnostics" = "Diagnostics and logs";
+"home.settings.cellularAssist.off" = "Cellular launch assist: Off";
+"home.settings.cellularAssist.on" = "Cellular launch assist: On";
+"home.settings.cellularAssist.title" = "Cellular launch assist";
+"home.settings.cellularAssist.message" = "In Shortcuts, create two shortcuts with these exact names. Add one Set Cellular Data action to each.\n\nWolkara Off → Off\nWolkara On → On\n\nIf the local connection is waiting after sign-in on cellular only, Wolkara opens Shortcuts to turn off cellular data for the whole device. It tries to turn data back on when setup finishes or fails. If data stays off, turn it on in Control Center.";
+"home.settings.cellularAssist.open" = "Open Shortcuts";
+"home.settings.cellularAssist.enable" = "Enable with these shortcuts";
+"home.settings.cellularAssist.disable" = "Disable assist";
+"home.settings.cellularAssist.unavailable" = "Couldn’t open Shortcuts. Check that Apple’s Shortcuts app is installed.";
 "home.settings.networkHealthOn" = "Arm network health for next launch";
 "home.settings.networkHealthOff" = "Disarm network health for next launch";
 "home.settings.networkHealth.title" = "Network health armed";
@@ -317,6 +325,10 @@
 "shell.checkingLoader" = "Checking the loader… No app code is run.";
 "shell.preparingToRun" = "Preparing to run. This can take a few minutes. Keep this app open.";
 "shell.settingUpMemory" = "Setting up %.0f MiB of execution memory. Keep this app open.";
+"shell.cellular.off" = "Temporarily turning off cellular data with Shortcuts…";
+"shell.cellular.on" = "\nTurning cellular data back on with Shortcuts…";
+"shell.cellular.manual" = "Couldn’t confirm Wolkara Off ran. Temporarily turn off cellular data in Control Center and return here. The launcher will keep retrying. Turn it back on manually after preparation.";
+"shell.cellular.check" = "Couldn’t confirm that cellular data is back on. Check Control Center and turn it on manually if needed. Check both Wolkara Off and Wolkara On in Shortcuts before the next launch.";
 "shell.mobileData.off" = "\nIf you turned off mobile data, wait until this step finishes before turning it back on.";
 "shell.mobileData.on" = "\nYou can now turn mobile data back on.";
 "shell.elapsed" = "Elapsed";
