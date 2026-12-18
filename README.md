@@ -2,7 +2,7 @@
 
 # WolkaraForever — China region on iPad and iPhone
 
-> Launcher: `043aeba` · iPhone chat fix: `b535ee4` · Bundled add-on: `1.0.5-cn.7`
+> [Cellular launch assist](docs/USING_WOLKARAFOREVER.md#cellular-launch-assist) · [iPhone 5G test](COMPATIBILITY.md#iphone-cellular-launch) · Bundled add-on `1.0.5-cn.7`
 
 [简体中文与安装说明](README.zh-CN.md) · [User guide](docs/README.md) · [Validation record](COMPATIBILITY.md)
 
@@ -10,7 +10,7 @@ Run World of Warcraft Forever locally on an iPad or iPhone with a source-built W
 
 This is [icechriszen's fork](https://github.com/icechriszen/wolkaraforever), based on
 [jklock/wolkaraforever](https://github.com/jklock/wolkaraforever) as its primary upstream.
-The Simplified Chinese launcher and CN Retail account switching were tested from source snapshot `043aeba`. See [PR #4](https://github.com/icechriszen/wolkaraforever/pull/4) for its integration status.
+Build from `main` for the Simplified Chinese launcher, CN Retail account switching and cellular launch assist.
 
 ## Changes in this fork
 
@@ -19,6 +19,7 @@ The Simplified Chinese launcher and CN Retail account switching were tested from
 | China client | CN region, zhCN game locale, official regional download metadata and CDN support |
 | Launcher language | Select Simplified Chinese or follow the device language. The game download and add-on have separate language settings. |
 | Battle.net login | In-app sign-in and account switching for Forever and CN Retail, with a dedicated web session and a Safari fallback |
+| Cellular launch | Optional [Shortcuts setup](docs/USING_WOLKARAFOREVER.md#cellular-launch-assist) for Developer service on cellular alone. An iPhone 17 on 5G reached the game world with CN Forever. |
 | Runtime | Scoped C++ allocator ownership, anonymous-map hint handling and local event-monitor registration fixes |
 | Touch UI | Chinese WolkaraRoue, Standard layout fixes, wheel/stick spacing, wheel gesture ownership and working empty slots |
 | Controller | At Play, an attached controller suppresses WolkaraRoue and the bottom touch toolbar; the next controller-free launch restores them |
@@ -38,12 +39,9 @@ You need an Apple-silicon Mac, current Xcode and command-line tools, XcodeGen, P
 
 ## Install from source
 
-While PR #4 is open, select its branch after cloning as shown below. After merge, build from the updated `main` instead.
-
 ```sh
 git clone https://github.com/icechriszen/wolkaraforever.git
 cd wolkaraforever
-git switch cn-retail-web-login
 cp local.env.example local.env
 # Fill in your own team and unique bundle ID before continuing.
 wolkaraforever/tools/install_prerequisites.sh --check

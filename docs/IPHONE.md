@@ -1,11 +1,14 @@
 # Use WolkaraForever on iPhone
 
-> Reviewed: 2026-11-24 · Source behavior: `0a38398`
+> [Cellular launch on 5G](USING_WOLKARAFOREVER.md#cellular-launch-assist) · [蜂窝网络辅助启动](../README.zh-CN.md#蜂窝网络辅助启动)
 
 [简体中文指南](../README.zh-CN.md) · [Installation](INSTALLATION.md) · [Measured compatibility](../COMPATIBILITY.md#current-fork-status)
 
-The validated setup is iPhone 17 / iOS 27.2.1 / Developer service with CN Forever
-1.60.1.71037. Other devices and long sessions need their own checks.
+For 5G launch, an iPhone 17 on iOS 27.3 reached the world and moved in CN Forever
+1.60.1.71427 using Developer service. [Test scope](../COMPATIBILITY.md#iphone-cellular-launch)
+
+The earlier touch and controller checks used iPhone 17 / iOS 27.2.1 / Developer service
+with CN Forever 1.60.1.71037. Other devices and long sessions need their own checks.
 
 ## Keep the two interface settings separate
 

@@ -1,6 +1,6 @@
 # Install WolkaraForever
 
-> Launcher and CN Retail documentation updated 2026-12-02 for source `043aeba`.
+> Use the Chinese fork’s `main` branch for the Simplified Chinese launcher and cellular launch assist.
 
 Install WolkaraForever from source on an iPad or iPhone. This guide uses the supported Developer-service route; [Build and run WolkaraForever](BUILDING.md) covers the other execution modes and the build itself.
 
@@ -22,8 +22,6 @@ Install WolkaraForever from source on an iPad or iPhone. This guide uses the sup
    ```sh
    git clone https://github.com/icechriszen/wolkaraforever.git
    cd wolkaraforever
-   # For the Simplified Chinese launcher while PR #4 is open:
-   git switch cn-retail-web-login
    cp local.env.example local.env
    ```
 
@@ -64,6 +62,10 @@ service that prepares memory before the game starts.
 For China, choose **Game Settings Manager → Region / Locale → China / zhCN** and use
 [the in-app Battle.net login](USING_WOLKARAFOREVER.md#battlenet-login).
 Select **简体中文** under **App language** to use Simplified Chinese in the launcher. See [iPhone setup](IPHONE.md) or the [Chinese guide](../README.zh-CN.md).
+
+If the local connection stalls after sign-in on cellular alone, follow the
+[Shortcuts setup and recovery guide](USING_WOLKARAFOREVER.md#cellular-launch-assist).
+The optional setting appears only in Developer service mode.
 
 ## Update or recover
 

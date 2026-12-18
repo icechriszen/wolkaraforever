@@ -74,21 +74,49 @@ same interface setting. This does not change the game resolution or add a fixed 
 
 ## Cellular launch assist
 
-This option is off by default and available only in Developer service mode. Try it if the local
-developer service cannot connect after sign-in on cellular alone. **All apps on the device
-temporarily lose cellular data.** This workflow still needs testing on a physical device.
+If the local developer service keeps trying to connect after Battle.net sign-in on cellular
+alone, try this option. It is off by default and appears only in **Developer service** mode.
+**All apps temporarily lose cellular data during the switch.** [An iPhone 17 on 5G completed
+sign-in and world entry](../COMPATIBILITY.md#iphone-cellular-launch).
 
-1. Open the home screen's top-right **Settings → Cellular launch assist: Off → Open Shortcuts**.
-2. Create two shortcuts named exactly `Wolkara Off` and `Wolkara On`. Give each one **Set Cellular Data**
-   action. Set `Wolkara Off` to **Off** and `Wolkara On` to **On**. Avoid **Toggle**.
-3. Return to the same setting and choose **Enable with these shortcuts**. Choose **Disable assist**
-   there to turn the feature off later.
+### Set up and test the two shortcuts
 
-Tap **Play** as usual. Wolkara requests `Wolkara Off` only if the local connection fails after
-sign-in on cellular alone. Once Shortcuts reports success, Wolkara tries to run `Wolkara On`
-when preparation finishes or launch fails. If you cancel, the request times out, or you force
-quit, check Control Center immediately and turn cellular data back on if needed. If restoration
-is uncertain, Wolkara reminds you to check the next time it opens.
+1. On the Wolkara home screen, tap **Settings → Cellular launch assist → Open Shortcuts**.
+   This opens Apple's Shortcuts app. If the two shortcuts already exist, check their actions.
+2. In Shortcuts, tap **+**, search for **Set Cellular Data**, add the action and name the
+   shortcut. Create each shortcut separately with just one action.
+
+   | Exact shortcut name | Action in the editor |
+   | --- | --- |
+   | `Wolkara Off` | Turn Cellular Data **Off** |
+   | `Wolkara On` | Turn Cellular Data **On** |
+
+   Keep the capitalization and single space. Tap **…** on each card. If the action says
+   **Toggle**, tap that word, choose **Turn**, then select the fixed state above. After
+   importing or syncing from a Mac, check the copies on the phone. Wolkara uses the exact
+   names above and ignores numbered copies such as `Wolkara On 2`.
+3. With Wi-Fi off and cellular data on, tap `Wolkara Off`. When the 4G/5G indicator
+   disappears, immediately tap `Wolkara On`. Confirm that data works again. If it stays
+   off, turn it back on in Control Center and correct the shortcuts before trying again.
+4. Return to the same Wolkara setting and tap **Enable with these shortcuts**.
+   Choose **Disable assist** there to opt out later.
+
+### Start the game and recover from interruptions
+
+Leave cellular data on, tap **Play** and sign in normally. If prompted, check the shortcut
+name before allowing it to run. Wolkara requests `Wolkara Off` only when the local connection
+needs a retry after sign-in on cellular alone. After a successful Off callback, Wolkara tries
+`Wolkara On` when preparation finishes or fails. Let Shortcuts return to the game without
+changing data settings yourself. Wi-Fi, Ethernet and a working local connection skip this step.
+
+- If Wolkara cannot confirm `Wolkara Off`, check the names and actions. If you follow the
+  on-screen instructions to turn data off manually, turn it back on when prompted.
+- After cancellation, timeout, failure or a force quit, check Control Center immediately and
+  restore cellular data if needed. Check connectivity before dismissing any reminder on restart.
+- For `WOWDOWNLOAD_COULDNT_RESOLVE_HOST` (code 6), check that 4G/5G has returned and a
+  web page loads. The network may still be coming up after a successful shortcut callback.
+  If `Wolkara On` says **Toggle**, change it to **Turn Cellular Data On**, repeat the manual
+  test and retry launching once online.
 
 ## Optional network-health diagnostics
 
