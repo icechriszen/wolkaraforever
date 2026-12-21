@@ -172,6 +172,8 @@ static dispatch_queue_t TKForeverUIQueue(void) {
 @end
 
 @interface TKWoWViewController () <UIDocumentPickerDelegate>
+// Let the launcher fixture inspect imports without leaving the app.
+@property(nonatomic, copy) WKShortcutOpener shortcutImportOpener;
 - (BOOL)inFront;
 @end
 
@@ -267,6 +269,7 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     // state UIKit reports as Inactive for its whole life, so a bare applicationState test would
     // refuse every resume in the fixture while working on a device.
     BOOL _sawActive;
+    BOOL _returnToCellularSettings;
     NSString *_startupFailure;
     UILabel *_updatesLabel;
     NSString *_updatePhase;
@@ -664,6 +667,7 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     (void)note;
     WKLog("ui", @"home: back in front");
     _sawActive=YES;
+    [self resumeCellularSettings];
     // Only unfinished work resumes. Returning from a popup after a completed
     // check still does not fetch manifests again, and never launches a guest.
     [self resumeCheckIfVisible];
@@ -1519,11 +1523,40 @@ static dispatch_queue_t TKForeverUIQueue(void) {
     navigation.modalInPresentation=YES;
     WKPresentWhenFree(self, ^{ [self presentViewController:navigation animated:YES completion:nil]; });
 }
+- (void)resumeCellularSettings {
+    if (!_returnToCellularSettings || ![self inFront]) return;
+    _returnToCellularSettings=NO;
+    if (_executionMode==TKExecutionModeDeveloperService && self.viewIfLoaded.window)
+        [self cellularAssistSettings];
+}
+- (void)importCellularShortcut:(NSURL *)url {
+    // Opening the iCloud preview says nothing about whether the user added the shortcut.
+    // Return to the same choices even after cancellation. Only the enable action opts in.
+    void (^completion)(BOOL)=^(BOOL opened) {
+        if (!opened) {
+            [self presentMessage:WKLocalized(@"home.settings.cellularAssist.title")
+                         message:WKLocalized(@"home.settings.cellularAssist.importFailed")];
+            return;
+        }
+        self->_returnToCellularSettings=YES;
+        [self resumeCellularSettings];
+    };
+    if (self.shortcutImportOpener) self.shortcutImportOpener(url,completion);
+    else [UIApplication.sharedApplication openURL:url options:@{} completionHandler:completion];
+}
 - (void)cellularAssistSettings {
     BOOL enabled=[NSUserDefaults.standardUserDefaults boolForKey:WKCellularAssistEnabledKey];
     NSString *title=WKLocalized(@"home.settings.cellularAssist.title");
     UIAlertController *alert=[UIAlertController alertControllerWithTitle:title
         message:WKLocalized(@"home.settings.cellularAssist.message") preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(@"home.settings.cellularAssist.importOff")
+        style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+            [self importCellularShortcut:[NSURL URLWithString:@"https://www.icloud.com/shortcuts/32e7272a39d1439b9c8f6a27a18d743d"]];
+        }]];
+    [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(@"home.settings.cellularAssist.importOn")
+        style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+            [self importCellularShortcut:[NSURL URLWithString:@"https://www.icloud.com/shortcuts/c0adf1f52884466aa2ec3ad45329ad88"]];
+        }]];
     [alert addAction:[UIAlertAction actionWithTitle:WKLocalized(@"home.settings.cellularAssist.open")
         style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"shortcuts://"] options:@{} completionHandler:^(BOOL opened) {

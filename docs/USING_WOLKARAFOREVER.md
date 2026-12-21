@@ -81,10 +81,12 @@ sign-in and world entry](../COMPATIBILITY.md#iphone-cellular-launch).
 
 ### Set up and test the two shortcuts
 
-1. On the Wolkara home screen, tap **Settings → Cellular launch assist → Open Shortcuts**.
-   This opens Apple's Shortcuts app. If the two shortcuts already exist, check their actions.
-2. In Shortcuts, tap **+**, search for **Set Cellular Data**, add the action and name the
-   shortcut. Create each shortcut separately with just one action.
+1. Open **Settings → Cellular launch assist**. Tap **Import Wolkara Off** and confirm
+   the addition in Apple's Shortcuts app. Return to Wolkara and repeat with **Import Wolkara On**.
+   Opening a preview leaves cellular data and the assist preference unchanged. Skip any shortcut
+   you already have.
+2. Tap **Open Shortcuts** to check the actions. If the iCloud links are unavailable, tap **+**
+   in Shortcuts, search for **Set Cellular Data** and create each shortcut with one action.
 
    | Exact shortcut name | Action in the editor |
    | --- | --- |

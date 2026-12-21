@@ -215,7 +215,10 @@
 "home.settings.cellularAssist.off" = "Cellular launch assist: Off";
 "home.settings.cellularAssist.on" = "Cellular launch assist: On";
 "home.settings.cellularAssist.title" = "Cellular launch assist";
-"home.settings.cellularAssist.message" = "In Shortcuts, create two shortcuts with these exact names. Add one Set Cellular Data action to each.\n\nWolkara Off → Off\nWolkara On → On\n\nIf the local connection is waiting after sign-in on cellular only, Wolkara opens Shortcuts to turn off cellular data for the whole device. It tries to turn data back on when setup finishes or fails. If data stays off, turn it on in Control Center.";
+"home.settings.cellularAssist.message" = "Import each shortcut and confirm in Shortcuts. Skip any you already have.\n\nWolkara Off → Cellular Data Off\nWolkara On → Cellular Data On\n\nOn cellular alone, retrying the local connection after sign-in briefly turns off data for all apps. If it stays off after setup, turn it on in Control Center.";
+"home.settings.cellularAssist.importOff" = "Import Wolkara Off";
+"home.settings.cellularAssist.importOn" = "Import Wolkara On";
+"home.settings.cellularAssist.importFailed" = "Couldn’t open the iCloud link. Check your connection or create Wolkara Off and Wolkara On manually in Shortcuts using Set Cellular Data.";
 "home.settings.cellularAssist.open" = "Open Shortcuts";
 "home.settings.cellularAssist.enable" = "Enable with these shortcuts";
 "home.settings.cellularAssist.disable" = "Disable assist";

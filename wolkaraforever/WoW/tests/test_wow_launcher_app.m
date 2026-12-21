@@ -51,6 +51,7 @@
     } while (0)
 
 @interface TKWoWViewController (Fixture)
+@property(nonatomic, copy) WKShortcutOpener shortcutImportOpener;
 - (void)selectProduct:(NSDictionary *)product;
 - (UIAlertController *)settingsSheet;
 - (void)refresh;
@@ -2998,10 +2999,34 @@ static NSArray<NSString *> *VisibleTexts(UIView *view) {
     assert(alert != nil && CancelActions(alert) == 1);
     assert([alert.message containsString:@"Wolkara Off"] && [alert.message containsString:@"Wolkara On"]);
     NSString *choice = enabled ? @"Disable assist" : @"Enable with these shortcuts";
-    assert([[alert.actions valueForKey:@"title"] isEqualToArray:(@[@"Open Shortcuts", choice, @"Cancel"])]);
+    NSArray *titles = @[@"Import Wolkara Off", @"Import Wolkara On", @"Open Shortcuts", choice, @"Cancel"];
+    assert([[alert.actions valueForKey:@"title"] isEqualToArray:titles]);
     assert([defaults boolForKey:WKCellularAssistEnabledKey] == enabled);
-    // Leave Shortcuts closed. Only the explicit consent action may change this preference.
-    UIAlertAction *selected = alert.actions[cancel ? 2 : 1];
+
+    // Intercept the real button handlers. Neither preview is a run-shortcut request,
+    // and returning from Shortcuts is not permission to change the user's preference.
+    if (cancel) {
+        NSArray *links = @[@"https://www.icloud.com/shortcuts/32e7272a39d1439b9c8f6a27a18d743d",
+                           @"https://www.icloud.com/shortcuts/c0adf1f52884466aa2ec3ad45329ad88"];
+        for (NSUInteger i = 0; i < links.count; i++) {
+            __block NSUInteger opens = 0;
+            self.controller.shortcutImportOpener = ^(NSURL *url, void (^completion)(BOOL)) {
+                assert([url.absoluteString isEqual:links[i]]);
+                opens++;
+                completion(YES);
+            };
+            UIAlertAction *action = alert.actions[i];
+            [self dismissPresented];
+            RunAction(action);
+            assert(opens == 1);
+            [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationDidBecomeActiveNotification object:nil];
+            alert = WaitForSheetTitled(self.controller, @"Cellular launch assist", 20.0);
+            assert([[alert.actions valueForKey:@"title"] isEqualToArray:titles]);
+            assert([defaults boolForKey:WKCellularAssistEnabledKey] == enabled);
+        }
+        self.controller.shortcutImportOpener = nil;
+    }
+    UIAlertAction *selected = cancel ? alert.actions.lastObject : alert.actions[3];
     [self dismissPresented];
     RunAction(selected);
     assert([defaults boolForKey:WKCellularAssistEnabledKey] == (cancel ? enabled : !enabled));
