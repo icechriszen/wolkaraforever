@@ -75,6 +75,7 @@ Built by `-settingsSheet`; each row is a `UIAlertAction`.
 | --- | --- | --- | --- | --- |
 | Verify and repair game files | `home.settings.repair` | `-repairInstallation` | `WoWRepairRequested.<product>` | fixture asserts the row set and order |
 | Diagnostics and logs | `home.settings.diagnostics` | `-diagnostics` | — | fixture runs the block |
+| Cellular launch assist (Developer service only) | `home.settings.cellularAssist.*` | `-cellularAssistSettings`, `-importCellularShortcut:` | iCloud previews leave `WKCellularAssistEnabledKey` unchanged. Only Enable / Disable writes it. | `checkCellularAssistEnabled:cancel:` checks links, return and opt-in |
 | Arm / Disarm network health for next launch | `home.settings.networkHealthOn/Off`, `.title`, `.message` | inline handler | `WolkaraForever.NetworkHealth.NextLaunch` | `test_network_health.sh` |
 | Turn on / off input diagnostics | `home.settings.inputDiagnosticsOn/Off` | inline handler | `WolkaraForeverInputDiagnostics` | fixture's controller block |
 | About and open-source licenses | `home.settings.about` | `-about` | bundle documents | fixture opens the page |

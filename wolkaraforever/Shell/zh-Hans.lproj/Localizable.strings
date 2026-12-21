@@ -206,7 +206,10 @@
 "home.settings.cellularAssist.off" = "蜂窝网络辅助启动：关闭";
 "home.settings.cellularAssist.on" = "蜂窝网络辅助启动：开启";
 "home.settings.cellularAssist.title" = "蜂窝网络辅助启动";
-"home.settings.cellularAssist.message" = "在“快捷指令”中创建以下两条指令，名称须完全一致。各添加一个“设置蜂窝数据”操作。\n\nWolkara Off → 关闭\nWolkara On → 打开\n\n仅使用蜂窝网络时，若登录后仍在等待本地连接，Wolkara 会打开“快捷指令”，暂时关闭整台设备的蜂窝数据。启动准备完成或失败时会尝试恢复。如未恢复，请在控制中心手动打开。";
+"home.settings.cellularAssist.message" = "分别导入两条指令，在“快捷指令”中确认添加。已有的无需重复导入。\n\nWolkara Off → 关闭蜂窝数据\nWolkara On → 打开蜂窝数据\n\n仅使用蜂窝网络时，若登录后本地连接需要重试，整台设备会短暂断网。准备结束后若未恢复，请在控制中心手动开启蜂窝数据。";
+"home.settings.cellularAssist.importOff" = "导入 Wolkara Off";
+"home.settings.cellularAssist.importOn" = "导入 Wolkara On";
+"home.settings.cellularAssist.importFailed" = "无法打开 iCloud 导入链接。请检查网络，或在“快捷指令”中手动设置：Wolkara Off 关闭蜂窝数据，Wolkara On 打开蜂窝数据。";
 "home.settings.cellularAssist.open" = "打开“快捷指令”";
 "home.settings.cellularAssist.enable" = "已设置，开启辅助启动";
 "home.settings.cellularAssist.disable" = "关闭辅助启动";

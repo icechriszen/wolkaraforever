@@ -215,7 +215,10 @@
 "home.settings.cellularAssist.off" = "Aide sur réseau mobile : non";
 "home.settings.cellularAssist.on" = "Aide sur réseau mobile : oui";
 "home.settings.cellularAssist.title" = "Démarrage sur réseau mobile";
-"home.settings.cellularAssist.message" = "Dans Raccourcis, créez deux raccourcis avec ces noms exacts. Ajoutez à chacun l’action « Définir les données cellulaires ».\n\nWolkara Off → Désactiver\nWolkara On → Activer\n\nSur réseau mobile seul, si la connexion locale reste en attente après identification, Wolkara ouvre Raccourcis pour couper les données mobiles de tout l’appareil. À la fin de la préparation, même en cas d’échec, Wolkara tente de les réactiver. Au besoin, réactivez-les dans le centre de contrôle.";
+"home.settings.cellularAssist.message" = "Importez chaque raccourci manquant et confirmez dans Raccourcis.\n\nWolkara Off → Désactiver les données\nWolkara On → Activer les données\n\nSur réseau mobile seul, une nouvelle tentative de connexion locale après identification coupe brièvement les données de tout l’appareil. Si nécessaire, réactivez-les dans le centre de contrôle après la préparation.";
+"home.settings.cellularAssist.importOff" = "Importer Wolkara Off";
+"home.settings.cellularAssist.importOn" = "Importer Wolkara On";
+"home.settings.cellularAssist.importFailed" = "Impossible d’ouvrir le lien iCloud. Vérifiez la connexion ou créez Wolkara Off et Wolkara On dans Raccourcis avec « Définir les données cellulaires ».";
 "home.settings.cellularAssist.open" = "Ouvrir Raccourcis";
 "home.settings.cellularAssist.enable" = "Raccourcis prêts, activer";
 "home.settings.cellularAssist.disable" = "Désactiver l’aide";

@@ -213,7 +213,10 @@
 "home.settings.cellularAssist.off" = "Mobilfunk-Starthilfe: Aus";
 "home.settings.cellularAssist.on" = "Mobilfunk-Starthilfe: Ein";
 "home.settings.cellularAssist.title" = "Mobilfunk-Starthilfe";
-"home.settings.cellularAssist.message" = "Erstelle in „Kurzbefehle“ zwei Kurzbefehle mit genau diesen Namen und jeweils der Aktion „Mobile Daten konfigurieren“.\n\nWolkara Off → Aus\nWolkara On → Ein\n\nWenn du nur Mobilfunk nutzt und die lokale Verbindung nach der Anmeldung aussteht, öffnet Wolkara „Kurzbefehle“ und schaltet mobile Daten geräteweit aus. Nach der Vorbereitung oder bei einem Fehler versucht Wolkara, sie wieder einzuschalten. Aktiviere sie bei Bedarf im Kontrollzentrum.";
+"home.settings.cellularAssist.message" = "Importiere fehlende Kurzbefehle einzeln und bestätige sie in „Kurzbefehle“.\n\nWolkara Off → Mobile Daten aus\nWolkara On → Mobile Daten ein\n\nBei reinem Mobilfunk werden für einen erneuten lokalen Verbindungsversuch nach der Anmeldung die mobilen Daten für alle Apps kurz ausgeschaltet. Falls nötig, schalte sie danach im Kontrollzentrum ein.";
+"home.settings.cellularAssist.importOff" = "Wolkara Off importieren";
+"home.settings.cellularAssist.importOn" = "Wolkara On importieren";
+"home.settings.cellularAssist.importFailed" = "Der iCloud-Link lässt sich nicht öffnen. Prüfe die Verbindung oder erstelle Wolkara Off und Wolkara On in „Kurzbefehle“ mit „Mobile Daten konfigurieren“.";
 "home.settings.cellularAssist.open" = "„Kurzbefehle“ öffnen";
 "home.settings.cellularAssist.enable" = "Eingerichtet, aktivieren";
 "home.settings.cellularAssist.disable" = "Starthilfe deaktivieren";
